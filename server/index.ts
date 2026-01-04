@@ -1,24 +1,25 @@
-const express = require("express");
+import express, { Request, Response } from "express";
+import cors from "cors";
+import { getAccounts } from "./utils/genetateKeys";
+
 const app = express();
-const cors = require("cors");
 const port = 3042;
 
 app.use(cors());
 app.use(express.json());
 
-const balances = {
-  "0x1": 100,
-  "0x2": 50,
-  "0x3": 75,
-};
+const balances: { [key: string]: number } = getAccounts();
 
-app.get("/balance/:address", (req, res) => {
+app.get("/balance/:address", (req: Request, res: Response) => {
   const { address } = req.params;
   const balance = balances[address] || 0;
+
   res.send({ balance });
 });
 
-app.post("/send", (req, res) => {
+console.log(balances);
+
+app.post("/send", (req: Request, res: Response) => {
   const { sender, recipient, amount } = req.body;
 
   setInitialBalance(sender);
@@ -37,7 +38,7 @@ app.listen(port, () => {
   console.log(`Listening on port ${port}!`);
 });
 
-function setInitialBalance(address) {
+function setInitialBalance(address: string): void {
   if (!balances[address]) {
     balances[address] = 0;
   }

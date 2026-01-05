@@ -1,9 +1,19 @@
+import { ChangeEvent } from "react";
 import server from "./server";
 
-function Wallet({ address, setAddress, balance, setBalance }) {
-  async function onChange(evt) {
+interface WalletProps {
+  address: string;
+  setAddress: (address: string) => void;
+  balance: number;
+  setBalance: (balance: number) => void;
+}
+
+function Wallet({ address, setAddress, balance, setBalance }: WalletProps) {
+  async function onChange(evt: ChangeEvent<HTMLInputElement>) {
     const address = evt.target.value;
+
     setAddress(address);
+
     if (address) {
       const {
         data: { balance },
@@ -20,7 +30,11 @@ function Wallet({ address, setAddress, balance, setBalance }) {
 
       <label>
         Wallet Address
-        <input placeholder="Type an address, for example: 0x1" value={address} onChange={onChange}></input>
+        <input
+          placeholder="Type an address, for example: 0x1"
+          value={address}
+          onChange={onChange}
+        ></input>
       </label>
 
       <div className="balance">Balance: {balance}</div>

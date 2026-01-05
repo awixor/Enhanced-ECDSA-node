@@ -4,8 +4,8 @@ import "./App.scss";
 import { useState } from "react";
 
 function App() {
-  const [balance, setBalance] = useState(0);
-  const [address, setAddress] = useState("");
+  const [balance, setBalance] = useState<number>(0);
+  const [address, setAddress] = useState<string>("");
 
   return (
     <div className="app">

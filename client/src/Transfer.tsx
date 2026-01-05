@@ -1,13 +1,20 @@
-import { useState } from "react";
+import { useState, FormEvent, ChangeEvent } from "react";
 import server from "./server";
 
-function Transfer({ address, setBalance }) {
+interface TransferProps {
+  address: string;
+  setBalance: (balance: number) => void;
+}
+
+function Transfer({ address, setBalance }: TransferProps) {
   const [sendAmount, setSendAmount] = useState("");
   const [recipient, setRecipient] = useState("");
 
-  const setValue = (setter) => (evt) => setter(evt.target.value);
+  const setValue =
+    (setter: (value: string) => void) => (evt: ChangeEvent<HTMLInputElement>) =>
+      setter(evt.target.value);
 
-  async function transfer(evt) {
+  async function transfer(evt: FormEvent<HTMLFormElement>) {
     evt.preventDefault();
 
     try {
@@ -19,7 +26,7 @@ function Transfer({ address, setBalance }) {
         recipient,
       });
       setBalance(balance);
-    } catch (ex) {
+    } catch (ex: any) {
       alert(ex.response.data.message);
     }
   }

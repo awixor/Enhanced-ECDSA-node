@@ -1,14 +1,5 @@
-import * as secp from "ethereum-cryptography/secp256k1";
-import { bytesToHex, hexToBytes, toHex } from "ethereum-cryptography/utils";
+import { bytesToHex, hexToBytes } from "ethereum-cryptography/utils";
 import { keccak256 } from "ethereum-cryptography/keccak";
-
-const generatePrivateKey = () => {
-  return secp.utils.randomPrivateKey();
-};
-
-const generatePublicKey = (privateKey: string) => {
-  return secp.getPublicKey(privateKey);
-};
 
 const getEthereumAddress = (publicKey: string) => {
   const pubKeyBytes = hexToBytes(publicKey);
@@ -23,22 +14,13 @@ const getEthereumAddress = (publicKey: string) => {
 };
 
 const getAccounts = () => {
+  // Predefined accounts with initial balances
+  // These addresses correspond to predefined private keys on the client
   return {
-    [getEthereumAddress(
-      toHex(generatePublicKey(toHex(generatePrivateKey())))
-    )]: 100,
-    [getEthereumAddress(
-      toHex(generatePublicKey(toHex(generatePrivateKey())))
-    )]: 50,
-    [getEthereumAddress(
-      toHex(generatePublicKey(toHex(generatePrivateKey())))
-    )]: 75,
+    "0x16bb6031cbf3a12b899ab99d96b64b7bbd719705": 100,
+    "0x008aeeda4d805471df9b2a5b0f38a0c3bcba786b": 50,
+    "0xe11ba2b4d45eaed5996cd0823791e0c93114882d": 75,
   };
 };
 
-export {
-  generatePrivateKey,
-  generatePublicKey,
-  getAccounts,
-  getEthereumAddress,
-};
+export { getAccounts, getEthereumAddress };

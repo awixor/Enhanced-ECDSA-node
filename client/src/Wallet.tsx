@@ -1,28 +1,39 @@
-import { ChangeEvent } from "react";
+import { useEffect } from "react";
 import server from "./server";
+import { getEthereumAddress } from "./utils/generateKeys";
 
 interface WalletProps {
   address: string;
   setAddress: (address: string) => void;
   balance: number;
   setBalance: (balance: number) => void;
+  privateKey: Uint8Array;
 }
 
-function Wallet({ address, setAddress, balance, setBalance }: WalletProps) {
-  async function onChange(evt: ChangeEvent<HTMLInputElement>) {
-    const address = evt.target.value;
+function Wallet({
+  address,
+  setAddress,
+  balance,
+  setBalance,
+  privateKey,
+}: WalletProps) {
+  useEffect(() => {
+    const derivedAddress = getEthereumAddress(privateKey);
+    setAddress(derivedAddress);
 
-    setAddress(address);
+    const fetchBalance = async () => {
+      try {
+        const {
+          data: { balance },
+        } = await server.get(`balance/${derivedAddress}`);
+        setBalance(balance);
+      } catch (ex) {
+        setBalance(0);
+      }
+    };
 
-    if (address) {
-      const {
-        data: { balance },
-      } = await server.get(`balance/${address}`);
-      setBalance(balance);
-    } else {
-      setBalance(0);
-    }
-  }
+    fetchBalance();
+  }, [privateKey, setAddress, setBalance]);
 
   return (
     <div className="container wallet">
@@ -31,9 +42,9 @@ function Wallet({ address, setAddress, balance, setBalance }: WalletProps) {
       <label>
         Wallet Address
         <input
-          placeholder="Type an address, for example: 0x1"
+          placeholder="Your address will appear here"
           value={address}
-          onChange={onChange}
+          readOnly
         ></input>
       </label>
 

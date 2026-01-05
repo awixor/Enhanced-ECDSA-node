@@ -1,6 +1,7 @@
 import express, { Request, Response } from "express";
 import cors from "cors";
 import { getAccounts } from "./utils/genetateKeys";
+import { verifyTransaction } from "./utils/signatureVerification";
 
 const app = express();
 const port = 3042;
@@ -17,21 +18,47 @@ app.get("/balance/:address", (req: Request, res: Response) => {
   res.send({ balance });
 });
 
-console.log(balances);
-
 app.post("/send", (req: Request, res: Response) => {
-  const { sender, recipient, amount } = req.body;
+  const { sender, recipient, amount, signature, recoveryBit } = req.body;
 
-  setInitialBalance(sender);
+  // Validate required fields
+  if (!signature || recoveryBit === undefined) {
+    res.status(400).send({ message: "Missing signature or recovery bit!" });
+    return;
+  }
+
+  // Verify the signature and recover the address
+  const recoveredAddress = verifyTransaction(
+    sender,
+    recipient,
+    amount,
+    signature,
+    recoveryBit
+  );
+
+  if (!recoveredAddress) {
+    res.status(400).send({ message: "Invalid signature!" });
+    return;
+  }
+
+  // Validate that the recovered address exists in balances (has funds)
+  if (!(recoveredAddress in balances)) {
+    res.status(400).send({ message: "Address not found in system!" });
+    return;
+  }
+
   setInitialBalance(recipient);
 
-  if (balances[sender] < amount) {
+  // Verify the recovered address has sufficient funds
+  if (balances[recoveredAddress] < amount) {
     res.status(400).send({ message: "Not enough funds!" });
-  } else {
-    balances[sender] -= amount;
-    balances[recipient] += amount;
-    res.send({ balance: balances[sender] });
+    return;
   }
+
+  // Move funds from recovered address to recipient
+  balances[recoveredAddress] -= amount;
+  balances[recipient] += amount;
+  res.send({ balance: balances[recoveredAddress] });
 });
 
 app.listen(port, () => {

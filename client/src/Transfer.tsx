@@ -1,12 +1,14 @@
 import { useState, FormEvent, ChangeEvent } from "react";
 import server from "./server";
+import { signTransaction } from "./utils/hashFunctions";
 
 interface TransferProps {
   address: string;
   setBalance: (balance: number) => void;
+  privateKey: Uint8Array;
 }
 
-function Transfer({ address, setBalance }: TransferProps) {
+function Transfer({ address, setBalance, privateKey }: TransferProps) {
   const [sendAmount, setSendAmount] = useState("");
   const [recipient, setRecipient] = useState("");
 
@@ -18,16 +20,28 @@ function Transfer({ address, setBalance }: TransferProps) {
     evt.preventDefault();
 
     try {
+      const amount = parseInt(sendAmount);
+      const { signature, recoveryBit } = await signTransaction(
+        address,
+        recipient,
+        amount,
+        privateKey
+      );
+
       const {
         data: { balance },
       } = await server.post(`send`, {
         sender: address,
-        amount: parseInt(sendAmount),
+        amount,
         recipient,
+        signature,
+        recoveryBit,
       });
       setBalance(balance);
+      setSendAmount("");
+      setRecipient("");
     } catch (ex: any) {
-      alert(ex.response.data.message);
+      alert(ex.response?.data?.message || "Transaction failed");
     }
   }
 
